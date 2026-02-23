@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>특별안전교육 관리 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #10b981;
+    --warning: #f59e0b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #1a1040 50%, #0d1a2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; gap: 1.5rem;
+    height: 72px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 1rem; }
+  .dj-avatar {
+    width: 80px; height: 80px;
+    flex-shrink: 0;
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  .dj-avatar img { width: 100%; height: 100%; object-fit: contain; }
+  @keyframes pulse-glow {
+    0%,100% { filter: drop-shadow(0 0 6px rgba(0,212,255,0.4)); }
+    50% { filter: drop-shadow(0 0 14px rgba(0,212,255,0.9)); }
+  }
+  .logo-text h1 {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1rem; color: var(--accent);
+    font-weight: 500; letter-spacing: 0.02em;
+  }
+  .logo-text p { font-size: 0.7rem; color: var(--muted); font-weight: 300; }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 0.3rem 0.8rem; border-radius: 20px;
+    font-size: 0.75rem; color: var(--accent); font-weight: 400;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e1a 0%, #1a1040 50%, #0d1a2e 100%);
+    padding: 3rem 2rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.08) 0%, transparent 60%);
+  }
+  .hero-inner { max-width: 1400px; margin: 0 auto; position: relative; display: flex; align-items: center; gap: 2rem; }
+  .hero-text h2 {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1.8rem; line-height: 1.4; font-weight: 700;
+    color: #e8f4ff;
+  }
+  .hero-text p { color: var(--muted); margin-top: 0.5rem; font-size: 0.9rem; font-weight: 300; }
+  .hero-mascot {
+    width: 220px; height: 220px; flex-shrink: 0;
+    animation: float 4s ease-in-out infinite;
+  }
+  .hero-mascot img { width: 100%; height: 100%; object-fit: contain; }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .stats-bar {
+    max-width: 1400px; margin: 1.5rem auto 0; position: relative;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem;
+    text-align: center;
+  }
+  .stat-num { font-size: 1.8rem; font-weight: 900; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+  /* ── SEARCH & FILTER ── */
+  .controls {
+    display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1; min-width: 280px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--muted); }
+  .filter-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .filter-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1rem;
+    border-radius: 8px; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(0,212,255,0.15);
+    border-color: var(--accent); color: var(--accent);
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem;
+    transition: all 0.3s; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(0,212,255,0.3); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .card:hover::before { opacity: 1; }
+  .card-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px;
+    background: rgba(0,212,255,0.15);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 6px;
+    font-size: 0.75rem; font-weight: 700; color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .card-title { font-size: 0.95rem; font-weight: 500; line-height: 1.5; margin-bottom: 0.8rem; color: #d0e8ff; }
+  .card-items { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
+  .card-item {
+    font-size: 0.78rem; color: var(--muted);
+    padding-left: 0.8rem; position: relative; line-height: 1.5;
+  }
+  .card-item::before { content: '○'; position: absolute; left: 0; color: var(--accent); font-size: 0.6rem; top: 3px; }
+  .card-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .btn-link {
+    flex: 1; padding: 0.5rem 0.8rem;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent); border-radius: 8px;
+    font-size: 0.75rem; text-decoration: none;
+    text-align: center; transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .btn-link:hover { background: rgba(0,212,255,0.2); }
+  .btn-report {
+    flex: 1; padding: 0.5rem 0.8rem;
+    background: linear-gradient(135deg, var(--accent2), #ff3d00);
+    border: none; color: white; border-radius: 8px;
+    font-size: 0.75rem; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-report:hover { opacity: 0.85; transform: scale(1.02); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); z-index: 200;
+    backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 90%; max-width: 700px;
+    max-height: 90vh; overflow-y: auto;
+    padding: 2rem;
+    animation: slide-in 0.3s ease;
+  }
+  @keyframes slide-in { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--accent); line-height: 1.4; }
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.5rem; cursor: pointer; padding: 0.2rem;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { display: block; font-size: 0.82rem; color: var(--accent); margin-bottom: 0.4rem; font-weight: 600; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.7rem 1rem;
+    color: var(--text); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.85rem; outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { min-height: 120px; resize: vertical; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+  .modal-footer { display: flex; gap: 0.8rem; margin-top: 1.5rem; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 0.7rem 1.5rem;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); border-radius: 10px; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .btn-submit {
+    padding: 0.7rem 1.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border: none; color: white; border-radius: 10px; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif; font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .btn-print {
+    padding: 0.7rem 1.5rem;
+    background: linear-gradient(135deg, var(--accent2), #e53e3e);
+    border: none; color: white; border-radius: 10px; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif; font-weight: 700;
+  }
+  .report-section { display: none; }
+  .report-section.active { display: block; }
+
+  /* ── REPORT PREVIEW ── */
+  .report-preview {
+    background: white; color: #111;
+    padding: 1.5rem 1.5rem; border-radius: 12px;
+    font-size: 0.9rem; line-height: 1.6;
+  }
+  .report-preview h2 { text-align: center; font-size: 1.2rem; margin-bottom: 1.5rem; color: #111; }
+  .report-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+  .report-table th, .report-table td {
+    border: 1px solid #ccc; padding: 0.5rem 0.8rem;
+    font-size: 0.78rem; vertical-align: middle;
+  }
+  .report-table th { background: #f0f4f8; font-weight: 700; text-align: center; }
+  .report-table td { text-align: left; }
+  .report-table .center { text-align: center; }
+
+  /* ── DECO ── */
+  .section-title {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1.1rem; font-weight: 500; color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .section-title::before {
+    content: ''; width: 4px; height: 1.2rem;
+    background: linear-gradient(var(--accent), var(--accent3));
+    border-radius: 2px;
+  }
+  .no-results { text-align: center; color: var(--muted); padding: 3rem; }
+
+  /* ── NOTICE BADGE ── */
+  .notice-bar {
+    background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(124,58,237,0.1));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 12px; padding: 0.8rem 1.2rem;
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    font-size: 0.82rem; color: var(--muted);
+  }
+  .notice-icon { font-size: 1.2rem; }
+
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .hero-inner { flex-direction: column; text-align: center; }
+    .form-row, .form-row3 { grid-template-columns: 1fr; }
+    .modal { padding: 1.2rem; }
+    .hero-text h2 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="dj-avatar">
+        <img src="https://raw.githubusercontent.com/es1063122-creator/ai-bot/main/dj-ai-default.png" alt="동진이" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2252%22 height=%2252%22><rect width=%2252%22 height=%2252%22 fill=%22%230a0e1a%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2222%22>🦺</text></svg>'">
+      </div>
+      <div class="logo-text">
+        <h1>특별안전교육 관리 시스템</h1>
+        <p>산업안전보건법 시행규칙 별표 5</p>
+      </div>
+    </div>
+    <div class="header-badge">39개 특별교육 공종</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h2>근로자 특별안전교육<br>통합 관리 플랫폼</h2>
+      <p>공종별 교육 내용 확인 · 교육결과보고서 즉시 작성</p>
+    </div>
+    <div class="hero-mascot">
+      <img src="https://raw.githubusercontent.com/es1063122-creator/ai-bot/main/dj-ai-default.png" alt="동진이" onerror="this.parentElement.style.display='none'">
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num">39</div><div class="stat-label">대상 공종 수</div></div>
+    <div class="stat-card"><div class="stat-num">2H</div><div class="stat-label">교육 이수시간</div></div>
+    <div class="stat-card"><div class="stat-num">39</div><div class="stat-label">참고 자료 링크</div></div>
+    <div class="stat-card"><div class="stat-num">즉시</div><div class="stat-label">보고서 작성</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- 현장명 입력 -->
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;background:var(--card);border:2px solid rgba(0,212,255,0.3);border-radius:14px;padding:1rem 1.4rem;">
+    <span style="font-size:1.4rem">🏗️</span>
+    <span style="font-size:0.9rem;color:var(--accent);white-space:nowrap;font-weight:700;letter-spacing:0.05em">현 장 명</span>
+    <input type="text" id="siteName" class="search-box"
+      style="flex:1;min-width:0;margin:0;border-color:rgba(0,212,255,0.2);font-size:0.95rem;"
+      placeholder="현장명을 입력하세요 (보고서에 자동 반영됩니다)">
+  </div>
+
+  <div class="notice-bar">
+    <span class="notice-icon">📋</span>
+    <span>산업안전보건법 시행규칙 별표5에 따른 <strong style="color:#e2e8f0">특별교육 대상 39개 공종</strong>입니다. 해당 공종 작업 전 반드시 특별안전교육을 실시하세요.</span>
+  </div>
+
+  <div class="controls">
+    <input type="text" class="search-box" id="searchInput" placeholder="🔍 공종명으로 검색..." oninput="filterCards()">
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="setFilter('all',this)">전체</button>
+      <button class="filter-btn" onclick="setFilter('화학',this)">화학·화재</button>
+      <button class="filter-btn" onclick="setFilter('건설',this)">건설·토목</button>
+      <button class="filter-btn" onclick="setFilter('기계',this)">기계·설비</button>
+      <button class="filter-btn" onclick="setFilter('전기',this)">전기·방사선</button>
+      <button class="filter-btn" onclick="setFilter('밀폐',this)">밀폐공간</button>
+    </div>
+  </div>
+
+  <div class="section-title">공종별 특별안전교육</div>
+  <div class="grid" id="cardGrid"></div>
+  <div class="no-results" id="noResults" style="display:none">검색 결과가 없습니다.</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">특별안전교육결과보고서</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <!-- FORM SECTION -->
+    <div class="report-section active" id="formSection">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">교육 일자</label>
+          <input type="date" class="form-input" id="eduDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">교육 시간</label>
+          <input type="text" class="form-input" id="eduTime" placeholder="예: 09:00 ~ 11:00">
+        </div>
+      </div>
+      <div class="form-row3">
+        <div class="form-group">
+          <label class="form-label">교육인원 계</label>
+          <input type="number" class="form-input" id="eduTotal" placeholder="명" oninput="autoCalc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">남</label>
+          <input type="number" class="form-input" id="eduMale" placeholder="명" oninput="autoCalc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">여</label>
+          <input type="number" class="form-input" id="eduFemale" placeholder="명" oninput="autoCalc()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">교육 시간 (H)</label>
+          <input type="text" class="form-input" id="eduHour" placeholder="예: 2H">
+        </div>
+        <div class="form-group">
+          <label class="form-label">교육 방법</label>
+          <select class="form-select" id="eduMethod">
+            <option>강의식</option>
+            <option>영상 교육</option>
+            <option>현장 실습</option>
+            <option>혼합식</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">교육 명</label>
+        <input type="text" class="form-input" id="eduName" value="특별안전교육">
+      </div>
+      <div class="form-group">
+        <label class="form-label">교육 내용</label>
+        <textarea class="form-textarea" id="eduContent" style="min-height:150px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">사용 교재</label>
+        <input type="text" class="form-input" id="eduMaterial" placeholder="예: 자체교재, 영상자료 등">
+      </div>
+      <div class="form-group">
+        <label class="form-label">교육 장소</label>
+        <input type="text" class="form-input" id="eduPlace" placeholder="교육 장소 입력">
+      </div>
+      <div class="form-group">
+        <label class="form-label">강사 이름 / 직위</label>
+        <div class="form-row">
+          <input type="text" class="form-input" id="instructorName" placeholder="강사 이름">
+          <input type="text" class="form-input" id="instructorTitle" placeholder="직위">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">취소</button>
+        <button class="btn-submit" onclick="generateReport()">📄 보고서 미리보기</button>
+      </div>
+    </div>
+
+    <!-- REPORT SECTION -->
+    <div class="report-section" id="reportSection">
+      <div class="report-preview" id="reportPreview"></div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="showForm()">← 수정하기</button>
+        <button class="btn-print" onclick="printReport()">🖨️ 인쇄 / 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {
+    num:1, title:"고압실 내 작업",
+    desc:"잠함공법·압기공법으로 대기압을 넘는 기압인 작업실 또는 수갱 내부에서 하는 작업",
+    items:["고기압 장해의 인체에 미치는 영향에 관한 사항","작업의 시간·작업 방법 및 절차에 관한 사항","압기공법에 관한 기초지식 및 보호구 착용에 관한 사항","이상 발생 시 응급조치에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/59", tags:["밀폐","건설"]
+  },
+  {
+    num:2, title:"아세틸렌 용접장치·가스집합 용접장치 금속 용접·용단·가열작업",
+    desc:"발생기·도관 등에 의하여 구성되는 용접장치만 해당",
+    items:["용접 흄, 분진 및 유해광선 등의 유해성에 관한 사항","가스용접기, 압력조정기, 호스 및 취관두 등의 기기점검에 관한 사항","작업방법·순서 및 응급처치에 관한 사항","안전기 및 보호구 취급에 관한 사항","화재예방 및 초기대응에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/66", tags:["화학","화재"]
+  },
+  {
+    num:3, title:"밀폐된 장소에서 하는 용접작업 또는 습한 장소에서 하는 전기용접작업",
+    desc:"탱크 내 또는 환기가 극히 불량한 좁은 장소",
+    items:["작업순서, 안전작업방법 및 수칙에 관한 사항","환기설비에 관한 사항","전격 방지 및 보호구 착용에 관한 사항","질식 시 응급조치에 관한 사항","작업환경 점검에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/67", tags:["밀폐","전기"]
+  },
+  {
+    num:4, title:"폭발성·물반응성·자기반응성 물질 등 제조 또는 취급작업",
+    desc:"시험연구를 위한 취급작업 제외",
+    items:["폭발성·물반응성·자기반응성 물질 등의 성질·상태에 관한 사항","폭발 한계점, 발화점 및 인화점 등에 관한 사항","취급방법 및 안전수칙에 관한 사항","이상 발견 시의 응급처치 및 대피 요령에 관한 사항","화기·정전기·충격 및 자연발화 등의 위험방지에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/747", tags:["화학"]
+  },
+  {
+    num:5, title:"액화석유가스·수소가스 등 인화성 가스 발생장치 취급작업",
+    desc:"인화성 가스 또는 폭발성 물질 중 가스의 발생장치 취급",
+    items:["취급가스의 상태 및 성질에 관한 사항","발생장치 등의 위험 방지에 관한 사항","고압가스 저장설비 및 안전취급방법에 관한 사항","설비 및 기구의 점검 요령","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/746", tags:["화학"]
+  },
+  {
+    num:6, title:"화학설비 중 반응기·교반기·추출기의 사용 및 세척작업",
+    desc:"",
+    items:["각 계측장치의 취급 및 주의에 관한 사항","투시창·수위 및 유량계 등의 점검 및 밸브의 조작주의에 관한 사항","세척액의 유해성 및 인체에 미치는 영향에 관한 사항","작업 절차에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/70", tags:["화학","기계"]
+  },
+  {
+    num:7, title:"화학설비의 탱크 내 작업",
+    desc:"",
+    items:["차단장치·정지장치 및 밸브 개폐장치의 점검에 관한 사항","탱크 내의 산소농도 측정 및 작업환경에 관한 사항","안전보호구 및 이상 발생 시 응급조치에 관한 사항","작업절차·방법 및 유해·위험에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/745", tags:["화학","밀폐"]
+  },
+  {
+    num:8, title:"분말·원재료 등 호퍼·저장창고 등 저장탱크 내부작업",
+    desc:"",
+    items:["분말·원재료의 인체에 미치는 영향에 관한 사항","저장탱크 내부작업 및 복장보호구 착용에 관한 사항","작업의 지정·방법·순서 및 작업환경 점검에 관한 사항","팬·풍기(風旗) 조작 및 취급에 관한 사항","분진 폭발에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/744", tags:["밀폐","화학"]
+  },
+  {
+    num:9, title:"건조설비에 의한 물건의 가열·건조작업",
+    desc:"위험물 관계 설비(1㎥이상) 또는 연료·전력 사용 건조설비",
+    items:["건조설비 내외면 및 기기기능의 점검에 관한 사항","복장보호구 착용에 관한 사항","건조 시 유해가스 및 고열 등이 인체에 미치는 영향에 관한 사항","건조설비에 의한 화재·폭발 예방에 관한 사항"],
+    url:"https://ulsansafety.tistory.com/743", tags:["화학","기계"]
+  },
+  {
+    num:10, title:"집재장치의 조립·해체·변경·수리 및 집재·운반작업",
+    desc:"원동기 정격출력 7.5kW 초과, 경사거리 350m 이상, 최대사용하중 200kg 이상",
+    items:["기계의 브레이크 비상정지장치 및 운반경로, 각종 기능 점검에 관한 사항","작업 시작 전 준비사항 및 작업방법에 관한 사항","취급물의 유해·위험에 관한 사항","구조상의 이상 시 응급처치에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/742", tags:["기계"]
+  },
+  {
+    num:11, title:"동력 프레스기계 5대 이상 보유 사업장 작업",
+    desc:"",
+    items:["프레스의 특성과 위험성에 관한 사항","방호장치 종류와 취급에 관한 사항","안전작업방법에 관한 사항","프레스 안전기준에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/75", tags:["기계"]
+  },
+  {
+    num:12, title:"목재가공용 기계 5대 이상 보유 사업장 작업",
+    desc:"둥근톱, 띠톱, 대패, 모떼기, 라우터기(휴대용 제외)",
+    items:["목재가공용 기계의 특성과 위험성에 관한 사항","방호장치의 종류와 구조 및 취급에 관한 사항","안전기준에 관한 사항","안전작업방법 및 목재 취급에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/76", tags:["기계"]
+  },
+  {
+    num:13, title:"운반용 등 하역기계 5대 이상 보유 사업장 작업",
+    desc:"",
+    items:["운반하역기계 및 부속설비의 점검에 관한 사항","작업순서와 방법에 관한 사항","안전운전방법에 관한 사항","화물의 취급 및 작업신호에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/741", tags:["기계"]
+  },
+  {
+    num:14, title:"1톤 이상 크레인 또는 호이스트 5대 이상 보유 사업장 작업",
+    desc:"제39호 작업 제외",
+    items:["방호장치의 종류, 기능 및 취급에 관한 사항","걸고리·와이어로프 및 비상정지장치 등의 기계·기구 점검에 관한 사항","화물의 취급 및 안전작업방법에 관한 사항","신호방법 및 공동작업에 관한 사항","인양 물건의 위험성 및 낙하·비래·충돌재해 예방에 관한 사항","인양물이 적재될 지반의 조건, 인양하중, 풍압 등이 인양물과 타워크레인에 미치는 영향","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/740", tags:["기계","건설"]
+  },
+  {
+    num:15, title:"건설용 리프트·곤돌라를 이용한 작업",
+    desc:"",
+    items:["방호장치의 기능 및 사용에 관한 사항","기계, 기구, 달기체인 및 와이어 등의 점검에 관한 사항","화물의 권상·권하 작업방법 및 안전작업 지도에 관한 사항","기계·기구에 특성 및 동작원리에 관한 사항","신호방법 및 공동작업에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/739", tags:["기계","건설"]
+  },
+  {
+    num:16, title:"주물 및 단조 작업",
+    desc:"",
+    items:["고열물의 재료 및 작업환경에 관한 사항","출탕·주조 및 고열물의 취급과 안전작업방법에 관한 사항","고열작업의 유해·위험 및 보호구 착용에 관한 사항","안전기준 및 중량물 취급에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/738", tags:["기계"]
+  },
+  {
+    num:17, title:"전압 75볼트 이상 정전 및 활선작업",
+    desc:"",
+    items:["전기의 위험성 및 전격 방지에 관한 사항","해당 설비의 보수 및 점검에 관한 사항","정전작업·활선작업 시의 안전작업방법 및 순서에 관한 사항","절연용 보호구, 절연용 방호구 및 활선작업용 기구 등의 사용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/737", tags:["전기"]
+  },
+  {
+    num:18, title:"콘크리트 파쇄기를 사용하는 파쇄작업",
+    desc:"2미터 이상인 구축물의 파쇄작업만 해당",
+    items:["콘크리트 해체 요령과 방호거리에 관한 사항","작업안전조치 및 안전기준에 관한 사항","파쇄기의 조작 및 공통작업 신호에 관한 사항","보호구 및 방호장비 등에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/736", tags:["건설"]
+  },
+  {
+    num:19, title:"굴착면 높이 2미터 이상 지반 굴착작업",
+    desc:"터널 및 수직갱 외의 갱 굴착 제외",
+    items:["지반의 형태·구조 및 굴착 요령에 관한 사항","지반의 붕괴재해 예방에 관한 사항","붕괴 방지용 구조물 설치 및 작업방법에 관한 사항","보호구의 종류 및 사용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/735", tags:["건설"]
+  },
+  {
+    num:20, title:"흙막이 지보공 보강 또는 동바리 설치·해체작업",
+    desc:"",
+    items:["작업안전 점검 요령과 방법에 관한 사항","동바리의 운반·취급 및 설치 시 안전작업에 관한 사항","해체작업 순서와 안전기준에 관한 사항","보호구 취급 및 사용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/734", tags:["건설"]
+  },
+  {
+    num:21, title:"터널 안에서의 굴착작업 또는 터널 거푸집 지보공 조립·콘크리트 작업",
+    desc:"",
+    items:["작업환경의 점검 요령과 방법에 관한 사항","붕괴 방지용 구조물 설치 및 안전작업 방법에 관한 사항","재료의 운반 및 취급·설치의 안전기준에 관한 사항","보호구의 종류 및 사용에 관한 사항","소화설비의 설치장소 및 사용방법에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/732", tags:["건설"]
+  },
+  {
+    num:22, title:"굴착면 높이 2미터 이상 암석 굴착작업",
+    desc:"",
+    items:["폭발물 취급 요령과 대피 요령에 관한 사항","안전거리 및 안전기준에 관한 사항","방호물의 설치 및 기준에 관한 사항","보호구 및 신호방법 등에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/731", tags:["건설"]
+  },
+  {
+    num:23, title:"높이 2미터 이상 물건 적재·붕괴 작업",
+    desc:"하역기계로만 하는 작업 제외",
+    items:["원부재료의 취급 방법 및 요령에 관한 사항","물건의 위험성·낙하 및 붕괴재해 예방에 관한 사항","적재방법 및 전도 방지에 관한 사항","보호구 착용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/730", tags:["건설"]
+  },
+  {
+    num:24, title:"선박에 짐을 쌓거나 부리거나 이동시키는 작업",
+    desc:"",
+    items:["하역 기계·기구의 운전방법에 관한 사항","운반·이송경로의 안전작업방법 및 기준에 관한 사항","중량물 취급 요령과 신호 요령에 관한 사항","작업안전 점검과 보호구 취급에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/726", tags:["기계","건설"]
+  },
+  {
+    num:25, title:"거푸집 동바리의 조립 또는 해체작업",
+    desc:"",
+    items:["동바리의 조립방법 및 작업 절차에 관한 사항","조립재료의 취급방법 및 설치기준에 관한 사항","조립·해체 시의 사고 예방에 관한 사항","보호구 착용 및 점검에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/725", tags:["건설"]
+  },
+  {
+    num:26, title:"비계의 조립·해체 또는 변경작업",
+    desc:"",
+    items:["비계의 조립순서 및 방법에 관한 사항","비계작업의 재료 취급 및 설치에 관한 사항","추락재해 방지에 관한 사항","보호구 착용에 관한 사항","비계상부 작업 시 최대 적재하중에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/699", tags:["건설"]
+  },
+  {
+    num:27, title:"금속제 골조·다리·탑 부재 5미터 이상 조립·해체·변경작업",
+    desc:"",
+    items:["건립 및 버팀대의 설치순서에 관한 사항","조립·해체 시의 추락재해 및 위험요인에 관한 사항","건립용 기계의 조작 및 작업신호 방법에 관한 사항","안전장비 착용 및 해체순서에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/697", tags:["건설"]
+  },
+  {
+    num:28, title:"처마 높이 5미터 이상 목조건축물 구조 부재 조립 또는 지붕·외벽 설치작업",
+    desc:"",
+    items:["붕괴·추락 및 재해 방지에 관한 사항","부재의 강도·재질 및 특성에 관한 사항","조립·설치 순서 및 안전작업방법에 관한 사항","보호구 착용 및 작업 점검에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/696", tags:["건설"]
+  },
+  {
+    num:29, title:"콘크리트 인공구조물(높이 2미터 이상) 해체·파괴작업",
+    desc:"",
+    items:["콘크리트 해체기계의 점검에 관한 사항","파괴 시의 안전거리 및 대피 요령에 관한 사항","작업방법·순서 및 신호 방법 등에 관한 사항","해체·파괴 시의 작업안전기준 및 보호구에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/691", tags:["건설"]
+  },
+  {
+    num:30, title:"타워크레인 설치(상승 포함)·해체 작업",
+    desc:"",
+    items:["붕괴·추락 및 재해 방지에 관한 사항","설치·해체 순서 및 안전작업방법에 관한 사항","부재의 구조·재질 및 특성에 관한 사항","신호방법 및 요령에 관한 사항","이상 발생 시 응급조치에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/690", tags:["건설","기계"]
+  },
+  {
+    num:31, title:"보일러 설치 및 취급 작업",
+    desc:"소형 보일러 제외(몸통 반지름 750mm이하, 전열면적 3㎡이하 증기 등)",
+    items:["기계 및 기기 점화장치 계측기의 점검에 관한 사항","열관리 및 방호장치에 관한 사항","작업순서 및 방법에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/95", tags:["기계"]
+  },
+  {
+    num:32, title:"게이지 압력 1kg/cm² 이상 압력용기 설치·취급작업",
+    desc:"",
+    items:["안전시설 및 안전기준에 관한 사항","압력용기의 위험성에 관한 사항","용기 취급 및 설치기준에 관한 사항","작업안전 점검 방법 및 요령에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/689", tags:["기계"]
+  },
+  {
+    num:33, title:"방사선 업무에 관계되는 작업",
+    desc:"의료 및 실험용 제외",
+    items:["방사선의 유해·위험 및 인체에 미치는 영향","방사선의 측정기기 기능의 점검에 관한 사항","방호거리·방호벽 및 방사선물질의 취급 요령에 관한 사항","응급처치 및 보호구 착용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/688", tags:["전기"]
+  },
+  {
+    num:34, title:"밀폐공간에서의 작업",
+    desc:"",
+    items:["산소농도 측정 및 작업환경에 관한 사항","사고 시의 응급처치 및 비상 시 구출에 관한 사항","보호구 착용 및 보호 장비 사용에 관한 사항","작업내용·안전작업방법 및 절차에 관한 사항","장비·설비 및 시설 등의 안전점검에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/686", tags:["밀폐"]
+  },
+  {
+    num:35, title:"허가 또는 관리 대상 유해물질의 제조·취급작업",
+    desc:"",
+    items:["취급물질의 성질 및 상태에 관한 사항","유해물질이 인체에 미치는 영향","국소배기장치 및 안전설비에 관한 사항","안전작업방법 및 보호구 사용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/100", tags:["화학"]
+  },
+  {
+    num:36, title:"로봇작업",
+    desc:"",
+    items:["로봇의 기본원리·구조 및 작업방법에 관한 사항","이상 발생 시 응급조치에 관한 사항","안전시설 및 안전기준에 관한 사항","조작방법 및 작업순서에 관한 사항"],
+    url:"https://ulsansafety.tistory.com/584", tags:["기계"]
+  },
+  {
+    num:37, title:"석면해체·제거작업",
+    desc:"",
+    items:["석면의 특성과 위험성","석면해체·제거의 작업방법에 관한 사항","장비 및 보호구 사용에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/102", tags:["화학","건설"]
+  },
+  {
+    num:38, title:"가연물이 있는 장소에서 하는 화재위험작업",
+    desc:"",
+    items:["작업준비 및 작업절차에 관한 사항","작업장 내 위험물, 가연물의 사용·보관·설치 현황에 관한 사항","화재위험작업에 따른 인근 인화성 액체에 대한 방호조치에 관한 사항","화재위험작업으로 인한 불꽃, 불티 등의 흩날림 방지 조치에 관한 사항","인화성 액체의 증기가 남아 있지 않도록 환기 등의 조치에 관한 사항","화재감시자의 직무 및 피난교육 등 비상조치에 관한 사항","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/103", tags:["화재","화학"]
+  },
+  {
+    num:39, title:"타워크레인을 사용하는 작업 시 신호업무 작업",
+    desc:"",
+    items:["타워크레인의 기계적 특성 및 방호장치 등에 관한 사항","화물의 취급 및 안전작업방법에 관한 사항","신호방법 및 요령에 관한 사항","인양 물건의 위험성 및 낙하·비래·충돌재해 예방에 관한 사항","인양물이 적재될 지반의 조건, 인양하중, 풍압 등이 인양물과 타워크레인에 미치는 영향","그 밖에 안전·보건관리에 필요한 사항"],
+    url:"https://ulsansafety.tistory.com/104", tags:["기계","건설"]
+  }
+];
+
+let currentFilter = 'all';
+let currentData = null;
+
+function renderCards(data) {
+  const grid = document.getElementById('cardGrid');
+  const noResults = document.getElementById('noResults');
+  if (!data.length) {
+    grid.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+  noResults.style.display = 'none';
+  grid.innerHTML = data.map(d => `
+    <div class="card" data-tags="${d.tags.join(',')}">
+      <span class="card-num">${d.num}</span>
+      <div class="card-title">${d.title}</div>
+      ${d.desc ? `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.6rem">${d.desc}</div>` : ''}
+      <div class="card-items">
+        ${d.items.slice(0,3).map(i=>`<div class="card-item">${i}</div>`).join('')}
+        ${d.items.length > 3 ? `<div class="card-item" style="color:var(--accent)">+${d.items.length-3}개 항목 더 보기</div>` : ''}
+      </div>
+      <div class="card-actions">
+        <a class="btn-link" href="${d.url}" target="_blank">📚 교육자료</a>
+        <button class="btn-report" onclick="openModal(${d.num-1})">📋 보고서 작성</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let filtered = DATA;
+  if (currentFilter !== 'all') filtered = filtered.filter(d => d.tags.includes(currentFilter));
+  if (q) filtered = filtered.filter(d => d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
+  renderCards(filtered);
+}
+
+function setFilter(tag, btn) {
+  currentFilter = tag;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+
+function openModal(idx) {
+  currentData = DATA[idx];
+  document.getElementById('modalTitle').textContent = `📋 특별안전교육결과보고서 — ${currentData.num}. ${currentData.title}`;
+  document.getElementById('eduContent').value = currentData.items.map(i => '○ ' + i).join('\n');
+  // default date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('eduDate').value = today;
+  document.getElementById('eduHour').value = '2H';
+  document.getElementById('eduTotal').value = '';
+  document.getElementById('eduMale').value = '';
+  document.getElementById('eduFemale').value = '';
+  showForm();
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function showForm() {
+  document.getElementById('formSection').classList.add('active');
+  document.getElementById('reportSection').classList.remove('active');
+}
+
+function autoCalc() {
+  const total = parseInt(document.getElementById('eduTotal').value)||0;
+  const male = parseInt(document.getElementById('eduMale').value)||0;
+  const female = parseInt(document.getElementById('eduFemale').value)||0;
+  if (total && !male && !female) return;
+  if (male && female && !total) document.getElementById('eduTotal').value = male + female;
+}
+
+function buildReportHTML(siteName, dateStr, time, total, male, female, hour, method, name, material, place, iName, iTitle, contentLines) {
+  const S  = 'border:1px solid #999;';
+  const TH = S + 'background:#e8eef8;text-align:center;font-weight:700;font-size:0.9rem;padding:0.5rem 0.4rem;vertical-align:middle;word-break:keep-all;';
+  const TD = S + 'text-align:left;font-size:0.9rem;padding:0.5rem 0.6rem;vertical-align:middle;word-break:break-all;line-height:1.6;';
+  const TDC= S + 'text-align:center;font-size:0.9rem;padding:0.5rem 0.3rem;vertical-align:middle;';
+
+  const rowCount = contentLines.length || 1;
+  let contentRowsHtml = '';
+  contentLines.forEach((line, idx) => {
+    if (idx === 0) {
+      contentRowsHtml += `<tr>
+        <th style="${TH}vertical-align:top;padding-top:0.7rem;" rowspan="${rowCount}">교육<br>내용</th>
+        <td colspan="5" style="${TD}">${line.trim()}</td></tr>`;
+    } else {
+      contentRowsHtml += `<tr><td colspan="5" style="${TD}">${line.trim()}</td></tr>`;
+    }
+  });
+  if (!contentLines.length) {
+    contentRowsHtml = `<tr><th style="${TH}vertical-align:top;">교육<br>내용</th><td colspan="5" style="${TD}">&nbsp;</td></tr>`;
+  }
+
+  return `
+<div style="font-family:'Noto Sans KR',sans-serif;color:#111;width:100%;">
+
+  <!-- ① 상단: 제목(좌) + 결재란(우) -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:0.8rem;">
+    <div>
+      <div style="font-size:1.5rem;font-weight:900;letter-spacing:0.2em;line-height:1.2;margin-bottom:0.4rem;">특 별 안 전 교 육 결 과 보 고 서</div>
+      <div style="font-size:0.88rem;color:#333;margin-top:0.4rem;">■ 현장명 : ${siteName}</div>
+    </div>
+    <table style="border-collapse:collapse;width:240px;flex-shrink:0;">
+      <tr>
+        <td style="${S}text-align:center;font-size:0.82rem;font-weight:700;background:#e8eef8;padding:0.35rem 0;width:50%;">안전관리자</td>
+        <td style="${S}text-align:center;font-size:0.82rem;font-weight:700;background:#e8eef8;padding:0.35rem 0;width:50%;">현장소장</td>
+      </tr>
+      <tr>
+        <td style="${S}height:44px;border-bottom:1px dotted #bbb;"></td>
+        <td style="${S}height:44px;border-bottom:1px dotted #bbb;"></td>
+      </tr>
+      <tr>
+        <td style="${S}height:32px;"></td>
+        <td style="${S}height:32px;"></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ② 본문 테이블 (상단 헤더 행 없음) -->
+  <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+    <colgroup>
+      <!-- col1:라벨(교육일자등) col2:값1  col3:라벨(교육시간등) col4:값2  col5:col6 합쳐서 우측 넓은칸 -->
+      <col style="width:10%">
+      <col style="width:18%">
+      <col style="width:10%">
+      <col style="width:22%">
+      <col style="width:10%">
+      <col style="width:30%">
+    </colgroup>
+    <tr>
+      <th style="${TH}">교육일자</th>
+      <td style="${TDC}">${dateStr}</td>
+      <th style="${TH}">교육시간</th>
+      <td colspan="3" style="${TDC}">${time || ':   ~   :'}</td>
+    </tr>
+    <tr>
+      <th style="${TH}">교육장소</th>
+      <td colspan="5" style="${TD}">${place}</td>
+    </tr>
+    <tr>
+      <th rowspan="4" style="${TH}">교육인원</th>
+      <th style="${TH}">구 분</th>
+      <th style="${TH}">계</th>
+      <th style="${TH}">남</th>
+      <th style="${TH}">여</th>
+      <th style="${TH}">교육방법</th>
+    </tr>
+    <tr>
+      <td style="${TDC}">교육 대상자수</td>
+      <td style="${TDC}">${total}</td>
+      <td style="${TDC}">${male}</td>
+      <td style="${TDC}">${female}</td>
+      <td rowspan="3" style="${TDC}vertical-align:middle;">${method}</td>
+    </tr>
+    <tr>
+      <td style="${TDC}">교육 실시자수</td>
+      <td style="${TDC}">${total}</td>
+      <td style="${TDC}">${male}</td>
+      <td style="${TDC}">${female}</td>
+    </tr>
+    <tr>
+      <td style="${TDC}">교육 미실시자수</td>
+      <td style="${TDC}">0</td>
+      <td style="${TDC}">0</td>
+      <td style="${TDC}">0</td>
+    </tr>
+    <tr>
+      <th style="${TH}">교육명</th>
+      <td colspan="2" style="${TD}">${name}</td>
+      <th style="${TH}">사용교재</th>
+      <td colspan="2" style="${TD}">${material}</td>
+    </tr>
+    <tr>
+      <th style="${TH}">교육시간</th>
+      <td colspan="5" style="${TD}">${hour}</td>
+    </tr>
+    ${contentRowsHtml}
+    <tr>
+      <th style="${TH}">강사</th>
+      <td colspan="2" style="${TD}">${iName}</td>
+      <th style="${TH}">직위</th>
+      <td colspan="2" style="${TD}">${iTitle}</td>
+    </tr>
+  </table>
+</div>`;
+}
+
+function generateReport() {
+  const siteName = document.getElementById('siteName').value || '';
+  const date     = document.getElementById('eduDate').value;
+  const time     = document.getElementById('eduTime').value;
+  const total    = document.getElementById('eduTotal').value || '0';
+  const male     = document.getElementById('eduMale').value  || '0';
+  const female   = document.getElementById('eduFemale').value|| '0';
+  const hour     = document.getElementById('eduHour').value;
+  const method   = document.getElementById('eduMethod').value;
+  const name     = document.getElementById('eduName').value;
+  const content  = document.getElementById('eduContent').value;
+  const material = document.getElementById('eduMaterial').value;
+  const place    = document.getElementById('eduPlace').value;
+  const iName    = document.getElementById('instructorName').value;
+  const iTitle   = document.getElementById('instructorTitle').value;
+  const dateStr  = date ? date.replace(/-/g,'.') : '';
+  const contentLines = content.split('\n').filter(l => l.trim());
+
+  document.getElementById('reportPreview').innerHTML =
+    buildReportHTML(siteName, dateStr, time, total, male, female, hour, method, name, material, place, iName, iTitle, contentLines);
+
+  document.getElementById('formSection').classList.remove('active');
+  document.getElementById('reportSection').classList.add('active');
+}
+
+function printReport() {
+  const content = document.getElementById('reportPreview').innerHTML;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <title>특별안전교육결과보고서</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+      @page { size:A4; margin:1.2cm 1.5cm; }
+      *  { box-sizing:border-box; margin:0; padding:0; }
+      body { font-family:'Noto Sans KR',sans-serif; color:#111; width:100%; }
+      @media print { body { width:100%; } }
+    </style></head><body>
+    ${content}
+    <script>window.onload=function(){setTimeout(function(){window.print();},600);}<\/script>
+    </body></html>`);
+  win.document.close();
+}
+
+// Close modal on backdrop click
+document.getElementById('modal').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+// Init
+renderCards(DATA);
+</script>
+</body>
+</html>
